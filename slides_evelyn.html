@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Smart City — Evelyn Zhou Slides</title>
+<style>
+  :root {
+    --bg: #0d1220;
+    --panel: rgba(15,22,45,0.82);
+    --blue: #4fc3f7;
+    --blue2: #1976d2;
+    --green: #66bb6a;
+    --orange: #ffa726;
+    --red: #ef5350;
+    --text: #e8eaf6;
+    --dim: #90a4ae;
+    --code-bg: rgba(0,0,0,0.45);
+    --border: rgba(255,255,255,0.10);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  /* ---- Slide container ---- */
+  #deck { width: 100vw; height: 100vh; position: relative; }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    padding: 52px 64px 40px;
+    background: radial-gradient(ellipse at 20% 30%, rgba(25,118,210,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, rgba(79,195,247,0.08) 0%, transparent 55%),
+                var(--bg);
+  }
+  .slide.active { display: flex; }
+
+  /* ---- Typography ---- */
+  .tag {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--blue); font-weight: 600; margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 44px; font-weight: 700; line-height: 1.15;
+    background: linear-gradient(135deg, #e8f4ff 0%, var(--blue) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  h2 {
+    font-size: 30px; font-weight: 700; color: #e8f0ff;
+    border-left: 4px solid var(--blue); padding-left: 14px;
+    margin-bottom: 28px;
+  }
+  h3 { font-size: 15px; font-weight: 600; color: var(--blue); margin-bottom: 8px; }
+  p  { font-size: 14px; line-height: 1.7; color: var(--dim); }
+  li { font-size: 14px; line-height: 1.75; color: var(--text); list-style: none; padding-left: 18px; position: relative; }
+  li::before { content: '›'; position: absolute; left: 0; color: var(--blue); font-weight: 700; }
+
+  /* ---- Layout helpers ---- */
+  .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; flex: 1; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; flex: 1; align-items: start; }
+  .col   { display: flex; flex-direction: column; gap: 10px; }
+  .spacer { flex: 1; }
+  .gap { margin-top: 16px; }
+  .gap-sm { margin-top: 8px; }
+
+  /* ---- Cards ---- */
+  .card {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .card.blue  { border-color: rgba(79,195,247,0.30); }
+  .card.green { border-color: rgba(102,187,106,0.30); }
+  .card.orange{ border-color: rgba(255,167,38,0.30); }
+  .card.red   { border-color: rgba(239,83,80,0.30); }
+
+  /* ---- Code blocks ---- */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #cdd8f6;
+  }
+  .kw  { color: #c792ea; }
+  .fn  { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .hl  { background: rgba(79,195,247,0.15); border-radius: 3px; padding: 0 2px; }
+
+  /* ---- Badges / chips ---- */
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.05em;
+  }
+  .badge.blue   { background: rgba(79,195,247,0.18); color: var(--blue); border: 1px solid rgba(79,195,247,0.35); }
+  .badge.green  { background: rgba(102,187,106,0.18); color: #81c784; border: 1px solid rgba(102,187,106,0.35); }
+  .badge.orange { background: rgba(255,167,38,0.18); color: #ffb74d; border: 1px solid rgba(255,167,38,0.35); }
+  .badge.red    { background: rgba(239,83,80,0.18); color: #ef9a9a; border: 1px solid rgba(239,83,80,0.35); }
+
+  /* ---- Flow arrows ---- */
+  .flow {
+    display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap; margin-top: 10px;
+  }
+  .flow-step {
+    background: rgba(79,195,247,0.12);
+    border: 1px solid rgba(79,195,247,0.28);
+    border-radius: 8px; padding: 7px 14px;
+    font-size: 12.5px; color: #b3e5fc;
+    text-align: center;
+  }
+  .flow-arrow { color: var(--blue); font-size: 18px; flex-shrink: 0; }
+
+  /* ---- Highlight row ---- */
+  .hl-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(79,195,247,0.07);
+    border-left: 3px solid var(--blue);
+    font-size: 13px;
+  }
+
+  /* ---- Big number callouts ---- */
+  .big-num {
+    font-size: 42px; font-weight: 800;
+    background: linear-gradient(135deg, var(--blue), #90caf9);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1;
+  }
+
+  /* ---- Progress / nav ---- */
+  #nav {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(10,15,30,0.82);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 40px; padding: 8px 20px;
+    z-index: 100;
+  }
+  #nav button {
+    background: none; border: none; color: var(--blue);
+    font-size: 20px; cursor: pointer; line-height: 1;
+    padding: 2px 6px; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  #nav button:hover { background: rgba(79,195,247,0.15); }
+  #slide-info { font-size: 12px; color: var(--dim); min-width: 60px; text-align: center; }
+
+  #dots { display: flex; gap: 6px; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .dot.active { background: var(--blue); transform: scale(1.3); }
+
+  /* ---- Cover slide specifics ---- */
+  .cover-rule { width: 60px; height: 3px; background: var(--blue); border-radius: 2px; margin: 18px 0; }
+  .cover-sub { font-size: 18px; color: var(--dim); margin-top: 6px; }
+  .cover-meta { margin-top: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+  .meta-pill {
+    padding: 6px 16px; border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--dim);
+  }
+
+  /* ---- Comparison table ---- */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    padding: 9px 14px; text-align: left;
+    background: rgba(79,195,247,0.12); color: var(--blue);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  /* ---- Section divider slide ---- */
+  .divider-slide {
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .divider-num {
+    font-size: 96px; font-weight: 800; line-height: 1;
+    background: linear-gradient(135deg, rgba(79,195,247,0.20), rgba(79,195,247,0.06));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1 — Cover
+════════════════════════════════════════════════════════════════ -->
+<section class="slide active">
+  <div class="tag">Group 6 · CG Final Project</div>
+  <h1>3D Smart City<br>Explorer</h1>
+  <div class="cover-rule"></div>
+  <div class="cover-sub">City Building & Interaction System</div>
+  <p style="margin-top:10px; font-size:20px; color:#b3e5fc; font-weight:600;">Evelyn Zhou</p>
+
+  <div style="margin-top:32px; display:flex; gap:16px; flex-wrap:wrap;">
+    <span class="badge blue">city.js — Core Module</span>
+    <span class="badge green">Grid Placement</span>
+    <span class="badge orange">Raycasting & Interaction</span>
+    <span class="badge blue">Explore Mode</span>
+    <span class="badge orange">Photo Popup</span>
+  </div>
+
+  <div class="cover-meta">
+    <span class="meta-pill">Three.js r168+</span>
+    <span class="meta-pill">ES Modules · Vite</span>
+    <span class="meta-pill">~870 lines of code</span>
+    <span class="meta-pill">Due 16 May 2026</span>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2 — System Architecture
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">System Design & Integration</div>
+  <h2>Module Architecture</h2>
+
+  <div class="cols2" style="align-items:stretch;">
+    <div class="col">
+      <div class="card blue">
+        <h3>scene.js — Shared Foundation</h3>
+        <ul>
+          <li>THREE.Scene, PerspectiveCamera, WebGLRenderer</li>
+          <li>OrbitControls with damping</li>
+          <li>registerUpdate() — per-frame callback bus</li>
+          <li>Exports renderer (needed for screenshot)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(255,167,38,0.4); background:rgba(255,167,38,0.06);">
+        <h3 style="color:#ffa726;">★ city.js — Evelyn (this talk)</h3>
+        <ul>
+          <li>Grid system, building placement, isBlocked()</li>
+          <li>Zone-based procedural city generation</li>
+          <li>Raycasting, toolbar, info popups</li>
+          <li>Explore photo feature (event coordination)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card green">
+        <h3 style="color:#81c784;">character.js — Hui Lu</h3>
+        <ul>
+          <li>GLTF cat model + fallback mesh</li>
+          <li>WASD movement + slide-along collision</li>
+          <li>Third-person follow camera</li>
+          <li>Auto-walk to photo target</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(149,117,205,0.4);">
+        <h3 style="color:#ce93d8;">environment.js — Piraya</h3>
+        <ul>
+          <li>Sky, day/night cycle, sun/moon</li>
+          <li>Weather: rain, snow, fog particles</li>
+          <li>Clouds, stars, snow accumulation</li>
+        </ul>
+      </div>
+      <div class="hl-row gap">
+        <span>🔗</span>
+        <span>Modules communicate via <strong>custom events</strong> and <strong>exported functions</strong> — no circular imports</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3 — City Grid Data Structure
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Implementation Quality · Data Structures</div>
+  <h2>City Grid — Data Structure Choice</h2>
+
+  <div class="cols2">
+    <div class="col">
+      <div class="card blue">
+        <h3>Grid Coordinate System</h3>
+        <pre><span class="kw">const</span> GRID_SIZE  = <span class="num">5</span>;   <span class="cmt">// world units per cell</span>
+<span class="kw">const</span> GRID_CELLS = <span class="num">60</span>;  <span class="cmt">// 60×60 = 3600 cells</span>
+<span class="kw">const</span> HALF = (GRID_CELLS * GRID_SIZE) / <span class="num">2</span>; <span class="cmt">// 150</span>
+
+<span class="cmt">// World → Cell</span>
+<span class="kw">function</span> <span class="fn">worldToCell</span>(p) {
+  <span class="kw">return</span> {
+    col: Math.<span class="fn">round</span>(p.x / GRID_SIZE),
+    row: Math.<span class="fn">round</span>(p.z / GRID_SIZE),
+  };
+}</pre>
+      </div>
+
+      <div class="card">
+        <h3>Key: Map&lt;string, THREE.Group&gt;</h3>
+        <pre><span class="cmt">// O(1) lookup — key = "col,row"</span>
+<span class="kw">const</span> placedObjects = <span class="kw">new</span> <span class="fn">Map</span>();
+
+<span class="fn">placedObjects</span>.<span class="fn">set</span>(<span class="str">`${col},${row}`</span>, group);
+<span class="fn">placedObjects</span>.<span class="fn">has</span>(<span class="str">`${col},${row}`</span>); <span class="cmt">// O(1)</span>
+<span class="fn">placedObjects</span>.<span class="fn">delete</span>(<span class="str">`${col},${row}`</span>);</pre>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3 style="color:var(--dim); margin-bottom:12px;">Why a HashMap over an Array?</h3>
+      <table>
+        <tr><th>Operation</th><th>Array 2D</th><th>Map (chosen)</th></tr>
+        <tr><td>Lookup by position</td><td>O(1) with offset</td><td>O(1) hash</td></tr>
+        <tr><td>Sparse grid support</td><td>❌ wastes memory</td><td>✅ only stores placed objects</td></tr>
+        <tr><td>Boundary changes</td><td>❌ requires resize</td><td>✅ unlimited</td></tr>
+        <tr><td>Iteration (stats)</td><td>O(n²) all cells</td><td>O(placed) only</td></tr>
+      </table>
+
+      <div class="hl-row gap">
+        <span>💡</span>
+        <span>With 3600 cells but typically &lt;300 buildings placed, the sparse Map avoids allocating memory for ~3300 empty cells</span>
+      </div>
+
+      <div class="gap-sm" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <div style="text-align:center;">
+          <div class="big-num">3600</div>
+          <p style="font-size:11px; margin-top:4px;">Total grid cells</p>
+        </div>
+        <div style="text-align:center; margin-left:20px;">
+          <div class="big-num">~300</div>
+          <p style="font-size:11px; margin-top:4px;">Typical buildings</p>
+        </div>
+        <div style="text-align:center; margin-left:20px;">
+          <div class="big-num">O(1)</div>
+          <p style="font-size:11px; margin-top:4px;">Place / delete / query</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4 — Procedural Zone Generation
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Algorithmic Choices & Justification</div>
+  <h2>Procedural Zone-Based City Generation</h2>
+
+  <div class="cols2">
+    <div class="col">
+      <div class="card blue">
+        <h3>Deterministic Hash Function</h3>
+        <pre><span class="kw">function</span> <span class="fn">cityHash</span>(col, row) {
+  <span class="kw">return</span> (
+    (Math.<span class="fn">imul</span>(col, <span class="num">2654435761</span>) ^
+     Math.<span class="fn">imul</span>(row, <span class="num">2246822519</span>)) >>> <span class="num">0</span>
+  ) % <span class="num">100</span>;
+}</pre>
+        <p class="gap-sm">Uses Knuth multiplicative hashing — same seed always produces the same city layout. No randomness at load time.</p>
+      </div>
+
+      <div class="card">
+        <h3>Zone Assignment by Distance</h3>
+        <pre><span class="kw">function</span> <span class="fn">getZone</span>(col, row) {
+  <span class="kw">const</span> dist = Math.<span class="fn">max</span>(|col|, |row|);
+  <span class="kw">if</span> (dist &lt;= <span class="num">1</span>)  <span class="kw">return</span> <span class="str">'plaza'</span>;   <span class="cmt">// centre</span>
+  <span class="kw">if</span> (dist &lt;= <span class="num">4</span>)  <span class="kw">return</span> <span class="str">'cbd'</span>;     <span class="cmt">// offices</span>
+  <span class="kw">if</span> (dist &lt;= <span class="num">9</span>)  <span class="kw">return</span> <span class="str">'commercial'</span> <span class="cmt">/ 'park'</span>;
+  <span class="kw">if</span> (dist &lt;= <span class="num">13</span>) <span class="kw">return</span> <span class="str">'residential'</span>;
+  <span class="kw">else</span>            <span class="kw">return</span> <span class="str">'fringe'</span>;
+}</pre>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3 style="color:var(--dim); margin-bottom:12px;">Zone Density Design</h3>
+      <table>
+        <tr><th>Zone</th><th>Contents</th><th>Density</th></tr>
+        <tr><td>Plaza</td><td>Empty (fountain)</td><td>0%</td></tr>
+        <tr><td>CBD</td><td>22% offices, 8% shops</td><td>30%</td></tr>
+        <tr><td>Commercial</td><td>18% offices, 14% shops, 5% houses</td><td>45%</td></tr>
+        <tr><td>Park</td><td>22% trees, 3% houses</td><td>25%</td></tr>
+        <tr><td>Residential</td><td>20% houses, 8% trees, 3% shops</td><td>31%</td></tr>
+        <tr><td>Fringe</td><td>7% houses, 7% trees</td><td>14%</td></tr>
+      </table>
+
+      <div class="hl-row gap">
+        <span>⚖️</span>
+        <span><strong>Trade-off:</strong> Deterministic hash vs Math.random() — hash gives reproducible layout (same city every reload) at the cost of slightly less spatial variety</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 5 — Raycasting & Interaction
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Implementation Quality · Raycasting</div>
+  <h2>Raycasting & Building Interaction</h2>
+
+  <div class="cols2">
+    <div class="col">
+      <div class="card blue">
+        <h3>Two Raycasting Modes</h3>
+        <pre><span class="cmt">// Build mode — ray hits the ground plane</span>
+<span class="kw">const</span> groundPlane = <span class="kw">new</span> THREE.<span class="fn">Plane</span>(
+  <span class="kw">new</span> THREE.<span class="fn">Vector3</span>(<span class="num">0</span>,<span class="num">1</span>,<span class="num">0</span>), <span class="num">0</span>
+);
+raycaster.ray.<span class="fn">intersectPlane</span>(groundPlane, target);
+
+<span class="cmt">// Explore mode — ray hits building meshes</span>
+<span class="kw">const</span> hits = raycaster.<span class="fn">intersectObjects</span>(
+  <span class="fn">buildingMeshes</span>()  <span class="cmt">// only placed objects</span>
+);
+<span class="kw">if</span> (hits.length > <span class="num">0</span>) {
+  <span class="kw">const</span> { type, def } = hits[<span class="num">0</span>].object.parent.userData;
+}</pre>
+      </div>
+
+      <div class="card gap">
+        <h3>Grid Snap + Highlight Feedback</h3>
+        <pre><span class="cmt">// Snap mouse position to nearest cell centre</span>
+<span class="kw">const</span> { col, row } = <span class="fn">worldToCell</span>(target);
+<span class="kw">const</span> snap = <span class="fn">cellToWorld</span>(col, row);
+highlightMesh.position.<span class="fn">set</span>(snap.x, <span class="num">0.03</span>, snap.z);
+
+<span class="cmt">// Colour feedback: cyan=free, orange=occupied, red=delete</span>
+highlightMesh.material.color.<span class="fn">set</span>(
+  selectedType === <span class="str">'delete'</span> ? <span class="num">0xff3333</span>
+  : occupied               ? <span class="num">0xff8800</span>
+  :                          <span class="num">0x88ffff</span>
+);</pre>
+      </div>
+    </div>
+
+    <div class="col">
+      <h3 style="color:var(--dim); margin-bottom:14px;">Interaction Flow</h3>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="flow-step">Mouse Move / Click → NDC Coords<br><span style="color:var(--dim); font-size:11px;">x = (clientX / width) * 2 - 1</span></div>
+        <div style="text-align:center; color:var(--blue);">↓</div>
+        <div class="flow-step">setFromCamera(mouse, camera)<br><span style="color:var(--dim); font-size:11px;">Compute ray from camera through pixel</span></div>
+        <div style="text-align:center; color:var(--blue);">↓</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="flow-step" style="background:rgba(79,195,247,0.08);">Build Mode<br>Ground Plane Hit<br>→ Grid Snap → Place</div>
+          <div class="flow-step" style="background:rgba(255,167,38,0.08);">Explore Mode<br>Mesh Hit<br>→ Dispatch Event</div>
+        </div>
+      </div>
+
+      <div class="hl-row gap">
+        <span>⚖️</span>
+        <span><strong>Trade-off:</strong> Plane intersection (O(1)) for placement is faster than mesh intersection (O(meshes)). Explore mode only checks building meshes, not ground, to avoid false hits.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6 — Collision Detection
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Algorithmic Choices — Problem & Solution</div>
+  <h2>Collision Detection: isBlocked()</h2>
+
+  <div class="cols2">
+    <div class="col">
+      <div class="card red">
+        <h3 style="color:#ef9a9a;">❌ Before — Grid Cell Blocking (Bug)</h3>
+        <pre><span class="cmt">// Old: entire 5×5 cell = blocked</span>
+<span class="kw">export function</span> <span class="fn">isBlocked</span>(x, z) {
+  <span class="kw">const</span> col = Math.<span class="fn">round</span>(x / GRID_SIZE);
+  <span class="kw">const</span> row = Math.<span class="fn">round</span>(z / GRID_SIZE);
+  <span class="kw">const</span> obj = placedObjects.<span class="fn">get</span>(<span class="str">`${col},${row}`</span>);
+  <span class="kw">return</span> !!(obj && obj.userData.type !== <span class="str">'road'</span>);
+}</pre>
+        <p class="gap-sm">A house is only 3×3 but blocks the full 5×5 cell — <strong>invisible walls</strong> fill the 2-unit gap between adjacent buildings.</p>
+      </div>
+
+      <div style="margin-top:14px; padding:12px 16px; background:rgba(239,83,80,0.07); border-radius:10px; border:1px solid rgba(239,83,80,0.2);">
+        <p style="font-size:13px; color:#ef9a9a;">Adjacent houses at cells (0,0) and (1,0):</p>
+        <p style="font-size:13px; margin-top:6px;">Visual gap = 5 − 3 = <strong>2 units</strong></p>
+        <p style="font-size:13px; margin-top:4px;">Old blocked zone: 0→2.5 + 2.5→5 = <strong>0 passable width</strong></p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card green">
+        <h3 style="color:#81c784;">✅ After — Actual Footprint AABB</h3>
+        <pre><span class="kw">const</span> CHAR_RADIUS = <span class="num">0.35</span>;
+
+<span class="kw">export function</span> <span class="fn">isBlocked</span>(x, z) {
+  <span class="kw">const</span> col = Math.<span class="fn">round</span>(x / GRID_SIZE);
+  <span class="kw">const</span> row = Math.<span class="fn">round</span>(z / GRID_SIZE);
+  <span class="cmt">// Check 3×3 neighbourhood — handles boundaries</span>
+  <span class="kw">for</span> (<span class="kw">let</span> dc = -<span class="num">1</span>; dc &lt;= <span class="num">1</span>; dc++) {
+    <span class="kw">for</span> (<span class="kw">let</span> dr = -<span class="num">1</span>; dr &lt;= <span class="num">1</span>; dr++) {
+      <span class="kw">const</span> obj = placedObjects.<span class="fn">get</span>(<span class="str">`${col+dc},${row+dr}`</span>);
+      <span class="kw">if</span> (!obj || obj.userData.type === <span class="str">'road'</span>) <span class="kw">continue</span>;
+      <span class="kw">const</span> { def } = obj.userData;
+      <span class="kw">const</span> bx = (col+dc) * GRID_SIZE;
+      <span class="kw">const</span> bz = (row+dr) * GRID_SIZE;
+      <span class="kw">if</span> (Math.<span class="fn">abs</span>(x - bx) < def.width/<span class="num">2</span> + CHAR_RADIUS &&
+          Math.<span class="fn">abs</span>(z - bz) < def.depth/<span class="num">2</span> + CHAR_RADIUS)
+        <span class="kw">return</span> <span class="kw">true</span>;
+    }
+  }
+  <span class="kw">return</span> <span class="kw">false</span>;
+}</pre>
+      </div>
+
+      <div style="margin-top:10px; padding:10px 14px; background:rgba(102,187,106,0.07); border-radius:10px; border:1px solid rgba(102,187,106,0.2);">
+        <p style="font-size:13px; color:#a5d6a7;">Same example — new passable corridor: 1.85 → 3.15 = <strong>~1.3 units</strong> ✅</p>
+        <p style="font-size:12px; color:var(--dim); margin-top:4px;">9-cell check cost: negligible — 9 hash lookups per frame</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7 — Photo Popup Feature
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Algorithmic Choices · System Design</div>
+  <h2>Explore Mode — Photo Popup Feature</h2>
+
+  <div class="col" style="gap:16px;">
+    <div class="hl-row">
+      <span>🎯</span>
+      <span><strong>Feature:</strong> In Explore mode, clicking a building sends the cat to walk there. On arrival, a WebGL screenshot is captured and shown in a popup alongside the building's info.</span>
+    </div>
+
+    <div>
+      <h3 style="color:var(--dim); margin-bottom:12px;">Event-Driven Architecture (avoids circular imports)</h3>
+      <div class="flow">
+        <div class="flow-step">User clicks<br>building<br><span style="font-size:10px; color:var(--dim);">city.js</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">dispatch<br><code style="font-size:10px; color:var(--blue);">buildingclicked</code><br><span style="font-size:10px; color:var(--dim);">custom event</span></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">character.js<br>sets photoTarget<br>auto-walks</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">distance &lt; 6<br>capture screenshot<br><code style="font-size:10px; color:var(--blue);">toDataURL()</code></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">dispatch<br><code style="font-size:10px; color:var(--blue);">catarrivedatbuilding</code></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">city.js shows<br>photo popup<br>with img src</div>
+      </div>
+    </div>
+
+    <div class="cols2" style="gap:20px;">
+      <div class="card blue">
+        <h3>Screenshot Capture (city.js + scene.js)</h3>
+        <pre><span class="cmt">// scene.js — must enable before rendering starts</span>
+<span class="kw">new</span> THREE.<span class="fn">WebGLRenderer</span>({
+  antialias: <span class="kw">true</span>,
+  <span class="hl">preserveDrawingBuffer: <span class="kw">true</span></span>  <span class="cmt">// key flag</span>
+});
+
+<span class="cmt">// character.js — on arrival</span>
+<span class="kw">const</span> dataURL = renderer.domElement
+  .<span class="fn">toDataURL</span>(<span class="str">'image/jpeg'</span>, <span class="num">0.88</span>);
+window.<span class="fn">dispatchEvent</span>(<span class="kw">new</span> <span class="fn">CustomEvent</span>(
+  <span class="str">'catarrivedatbuilding'</span>, { detail: { dataURL } }
+));</pre>
+      </div>
+
+      <div class="card">
+        <h3>Why custom events (not direct imports)?</h3>
+        <ul>
+          <li>city.js ← character.js would create a circular dependency</li>
+          <li>Events decouple the two modules completely</li>
+          <li>Either module can be replaced without touching the other</li>
+          <li>Same pattern used for exploremodechange throughout</li>
+        </ul>
+        <div class="gap-sm">
+          <p style="font-size:12px; color:var(--dim);">Trade-off: slightly harder to trace data flow vs direct function calls, but the loose coupling is worth it for modularity.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 8 — Building Geometry & Animation
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Implementation Quality · Procedural Geometry</div>
+  <h2>Building Geometry & Pop-in Animation</h2>
+
+  <div class="cols2">
+    <div class="col">
+      <div class="card blue">
+        <h3>Procedural Building Construction</h3>
+        <pre><span class="kw">function</span> <span class="fn">buildBuilding</span>(type, def) {
+  <span class="kw">const</span> group = <span class="kw">new</span> THREE.<span class="fn">Group</span>();
+
+  <span class="cmt">// Body with randomised colour variation</span>
+  <span class="kw">const</span> body = <span class="kw">new</span> THREE.<span class="fn">Mesh</span>(
+    <span class="kw">new</span> THREE.<span class="fn">BoxGeometry</span>(def.width, def.height, def.depth),
+    <span class="fn">stdMat</span>(<span class="fn">varyColor</span>(def.baseColor))
+  );
+  body.castShadow = <span class="kw">true</span>;
+
+  <span class="fn">buildWindows</span>(group, def, <span class="fn">makeWinMat</span>());
+  <span class="cmt">// house → ConeGeometry roof + door</span>
+  <span class="cmt">// office → parapet + antenna</span>
+  <span class="cmt">// shop → flat roof + awning</span>
+}</pre>
+      </div>
+
+      <div class="card gap">
+        <h3>Window Night-Mode System</h3>
+        <pre><span class="kw">const</span> windowMaterials = [];   <span class="cmt">// track all windows</span>
+
+<span class="kw">export function</span> <span class="fn">setNightMode</span>(factor) {
+  <span class="kw">for</span> (<span class="kw">const</span> mat <span class="kw">of</span> windowMaterials)
+    mat.emissiveIntensity = factor * <span class="num">1.8</span>;
+}</pre>
+        <p class="gap-sm">Called by environment.js each frame — windows glow at night based on sun angle.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card orange">
+        <h3>Pop-in Animation — easeOutBack</h3>
+        <pre><span class="kw">function</span> <span class="fn">easeOutBack</span>(t) {
+  <span class="kw">const</span> c1 = <span class="num">1.70158</span>, c3 = c1 + <span class="num">1</span>;
+  <span class="kw">return</span> <span class="num">1</span> + c3 * (t-<span class="num">1</span>)**<span class="num">3</span> + c1 * (t-<span class="num">1</span>)**<span class="num">2</span>;
+}
+
+<span class="cmt">// Per-frame: scale group from 0 → 1 (450ms)</span>
+<span class="kw">const</span> t = Math.<span class="fn">min</span>((now - startTime) / <span class="num">450</span>, <span class="num">1</span>);
+group.scale.<span class="fn">setScalar</span>(<span class="fn">easeOutBack</span>(t));</pre>
+        <p class="gap-sm">Buildings "spring" into place with an overshoot effect — feels alive and interactive.</p>
+      </div>
+
+      <div class="gap">
+        <h3 style="color:var(--dim); margin-bottom:10px;">NPC Pedestrians (bonus)</h3>
+        <ul>
+          <li>10 procedural NPC meshes with coloured shirts</li>
+          <li>Random walk within a zone radius</li>
+          <li>Same isBlocked() for collision avoidance</li>
+          <li>Leg swing animation via sine wave</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 9 — Summary & Trade-offs
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Algorithmic Choices & Justification · Summary</div>
+  <h2>Design Decisions & Trade-offs</h2>
+
+  <div class="cols3">
+    <div class="card blue">
+      <h3>HashMap Grid</h3>
+      <p style="margin-top:6px;"><span class="badge blue">Chosen</span></p>
+      <ul style="margin-top:10px;">
+        <li>O(1) lookup, place, delete</li>
+        <li>Sparse — only stores placed objects</li>
+        <li>Key = "col,row" string — simple and readable</li>
+      </ul>
+      <p class="gap" style="font-size:12px;"><strong>Trade-off:</strong> String key hashing slightly slower than integer indexing, but negligible at &lt;300 objects.</p>
+    </div>
+
+    <div class="card orange">
+      <h3>AABB Footprint Collision</h3>
+      <p style="margin-top:6px;"><span class="badge orange">Improved</span></p>
+      <ul style="margin-top:10px;">
+        <li>Checks 9 neighbour cells — no gaps at cell edges</li>
+        <li>Uses actual building width/depth (not 5×5 cell)</li>
+        <li>CHAR_RADIUS = 0.35 adds body margin</li>
+      </ul>
+      <p class="gap" style="font-size:12px;"><strong>Trade-off:</strong> 9× more lookups per frame vs 1× before, but still O(1) per lookup.</p>
+    </div>
+
+    <div class="card green">
+      <h3>Event-Driven Photo Flow</h3>
+      <p style="margin-top:6px;"><span class="badge green">Decoupled</span></p>
+      <ul style="margin-top:10px;">
+        <li>No circular imports between city.js ↔ character.js</li>
+        <li>preserveDrawingBuffer for WebGL screenshot</li>
+        <li>JPEG at 0.88 quality — small payload, good fidelity</li>
+      </ul>
+      <p class="gap" style="font-size:12px;"><strong>Trade-off:</strong> preserveDrawingBuffer disables GPU buffer clearing optimisation — minor perf cost.</p>
+    </div>
+  </div>
+
+  <div class="gap" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+    <div class="hl-row">
+      <span>📐</span>
+      <span>Deterministic city hash → same city on every reload</span>
+    </div>
+    <div class="hl-row">
+      <span>🎨</span>
+      <span>varyColor() adds HSL jitter so no two buildings look identical</span>
+    </div>
+    <div class="hl-row">
+      <span>🌙</span>
+      <span>windowMaterials array shared with environment.js for night glow</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 10 — Demo Checklist
+════════════════════════════════════════════════════════════════ -->
+<section class="slide">
+  <div class="tag">Demo & Validation</div>
+  <h2>Live Demo Checklist</h2>
+
+  <div class="cols2" style="gap:24px;">
+    <div class="col" style="gap:12px;">
+      <div class="card blue">
+        <h3>City Building System</h3>
+        <ul style="margin-top:8px;">
+          <li>Show starter city from Overview mode</li>
+          <li>Place a house / office — watch pop-in animation</li>
+          <li>Delete a building</li>
+          <li>Show highlight colour changes (cyan / orange / red)</li>
+        </ul>
+      </div>
+
+      <div class="card orange">
+        <h3>Explore Mode Interaction</h3>
+        <ul style="margin-top:8px;">
+          <li>Switch to Explore → camera follows cat</li>
+          <li>Click a building → cat auto-walks toward it</li>
+          <li>Popup appears with screenshot + building info</li>
+          <li>Switch to Overview → free orbit restored</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col" style="gap:12px;">
+      <div class="card green">
+        <h3>Collision Detection</h3>
+        <ul style="margin-top:8px;">
+          <li>WASD to walk between closely-packed buildings</li>
+          <li>Cat slides along building walls (not stuck)</li>
+          <li>Compare to old grid blocking (describe verbally)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Code to Show</h3>
+        <ul style="margin-top:8px;">
+          <li>isBlocked() — before vs after AABB fix</li>
+          <li>cityHash() — deterministic hash approach</li>
+          <li>Photo popup event flow (buildingclicked → catarrivedatbuilding)</li>
+          <li>easeOutBack animation function</li>
+        </ul>
+      </div>
+
+      <div class="hl-row">
+        <span>⏱️</span>
+        <span>Estimated section time: <strong>3–4 minutes</strong> of a 15-min group presentation</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- #deck -->
+
+
+<!-- ---- Navigation ---- -->
+<div id="nav">
+  <button id="btn-prev" title="Previous">‹</button>
+  <div id="dots"></div>
+  <span id="slide-info">1 / 10</span>
+  <button id="btn-next" title="Next">›</button>
+</div>
+
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsEl  = document.getElementById('dots');
+  const info    = document.getElementById('slide-info');
+  let current   = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => go(i));
+    dotsEl.appendChild(d);
+  });
+
+  function go(n) {
+    slides[current].classList.remove('active');
+    document.querySelectorAll('.dot')[current].classList.remove('active');
+    current = (n + slides.length) % slides.length;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot')[current].classList.add('active');
+    info.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => go(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => go(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') go(current + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     go(current - 1);
+  });
+</script>
+
+</body>
+</html>

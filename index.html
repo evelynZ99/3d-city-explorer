@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Smart City Planner</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { overflow: hidden; background: #000; font-family: 'Segoe UI', system-ui, sans-serif; }
+      canvas { display: block; }
+
+      /* ---- Shared panel style (glassmorphism) ---- */
+      .panel {
+        background: rgba(15, 20, 35, 0.72);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 14px;
+        color: #e8eaf6;
+      }
+
+      /* ---- Toolbar ---- */
+      #toolbar {
+        position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+        display: flex; gap: 6px; padding: 10px 14px; z-index: 10;
+      }
+      #toolbar button {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        padding: 8px 12px; border: 2px solid transparent; border-radius: 10px;
+        background: rgba(255,255,255,0.07); color: #cdd; cursor: pointer;
+        font-size: 11px; transition: all 0.18s; min-width: 54px;
+      }
+      #toolbar button .icon { font-size: 20px; line-height: 1; }
+      #toolbar button:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+      #toolbar button.active {
+        border-color: #4fc3f7;
+        background: rgba(79,195,247,0.18);
+        color: #4fc3f7;
+        transform: translateY(-2px);
+      }
+      #toolbar button[data-type="delete"].active {
+        border-color: #ef5350;
+        background: rgba(239,83,80,0.18);
+        color: #ef5350;
+      }
+
+      /* ---- Info popup ---- */
+      #info-popup {
+        position: fixed; top: 22px; right: 22px; width: 300px;
+        z-index: 10; overflow: hidden;
+        opacity: 0; transform: translateX(20px);
+        transition: opacity 0.25s, transform 0.25s;
+        pointer-events: none;
+      }
+      #info-popup.visible { opacity: 1; transform: translateX(0); pointer-events: all; }
+      #popup-header {
+        padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+        background: #4090cc;
+      }
+      #popup-icon { font-size: 24px; }
+      #popup-title { font-size: 14px; font-weight: 600; color: #fff; }
+      #popup-body { padding: 12px 14px; }
+      #popup-desc { font-size: 12px; line-height: 1.6; color: #b0bec5; }
+      #popup-photo {
+        display: none; width: 100%; border-radius: 8px;
+        margin-bottom: 10px; object-fit: cover;
+        border: 1px solid rgba(255,255,255,0.12);
+      }
+      #popup-close {
+        margin-top: 4px; padding: 5px 12px; border: none; border-radius: 6px;
+        background: rgba(255,255,255,0.12); color: #ccc; cursor: pointer;
+        font-size: 12px; transition: background 0.15s;
+      }
+      #popup-close:hover { background: rgba(255,255,255,0.22); }
+
+      /* ---- Environment panel ---- */
+      #env-panel {
+        position: fixed; top: 22px; left: 22px; padding: 14px 16px; z-index: 10; width: 210px;
+      }
+      #env-panel h4 { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #90caf9; margin-bottom: 10px; text-transform: uppercase; }
+      #env-panel label { font-size: 11px; color: #90a4ae; display: block; margin-top: 8px; margin-bottom: 2px; }
+      #env-panel input[type=range] {
+        width: 100%; accent-color: #4fc3f7; cursor: pointer;
+      }
+      #env-panel select {
+        width: 100%; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.08); color: #cdd; font-size: 12px; cursor: pointer;
+      }
+      #env-panel select option { background: #1a2035; color: #cdd; }
+      #time-display {
+        text-align: center; font-size: 26px; font-weight: 700;
+        color: #e8f4ff; letter-spacing: 0.12em; margin: 4px 0 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      #time-period {
+        text-align: center; font-size: 11px; color: #90a4ae;
+        margin-bottom: 8px; letter-spacing: 0.06em;
+      }
+
+
+      /* ---- Stats bar ---- */
+      #stats-bar {
+        position: fixed; top: 22px; left: 50%; transform: translateX(-50%);
+        padding: 6px 16px; z-index: 10; font-size: 12px; color: #90a4ae;
+        white-space: nowrap;
+      }
+      #stats { display: inline; letter-spacing: 0.05em; }
+
+      /* ---- Hint ---- */
+      #hint {
+        position: fixed; bottom: 100px; left: 22px;
+        padding: 12px 16px; border-radius: 12px; z-index: 10;
+        pointer-events: none;
+        background: rgba(10, 15, 28, 0.68);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #cdd8e8; font-size: 12.5px; line-height: 2;
+        letter-spacing: 0.02em;
+      }
+      #hint .key {
+        display: inline-block;
+        background: rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 5px; padding: 0 6px;
+        font-size: 11px; color: #e8f0ff;
+        letter-spacing: 0.04em;
+      }
+      #hint .dim { color: #7a94a8; }
+    </style>
+  </head>
+  <body>
+
+    <!-- Building palette -->
+    <div id="toolbar" class="panel">
+      <button data-type="none"   class="active"><span class="icon">🔍</span>Explore</button>
+      <button data-type="overview"><span class="icon">🗺️</span>Overview</button>
+      <button data-type="house">  <span class="icon">🏠</span>House</button>
+      <button data-type="office"> <span class="icon">🏢</span>Office</button>
+      <button data-type="shop">   <span class="icon">🏪</span>Shop</button>
+      <button data-type="tree">   <span class="icon">🌳</span>Tree</button>
+      <button data-type="delete"> <span class="icon">🗑️</span>Delete</button>
+    </div>
+
+    <!-- Info popup -->
+    <div id="info-popup" class="panel">
+      <div id="popup-header">
+        <span id="popup-icon">🏠</span>
+        <span id="popup-title">Building</span>
+      </div>
+      <div id="popup-body">
+        <img id="popup-photo" alt="Photo with cat">
+        <p id="popup-desc">Description goes here.</p>
+        <button id="popup-close">Close</button>
+      </div>
+    </div>
+
+    <!-- Environment controls -->
+    <div id="env-panel" class="panel">
+      <h4>Environment</h4>
+      <div id="time-display">12:00</div>
+      <div id="time-period">Noon</div>
+      <label>Time of Day</label>
+      <input type="range" id="time-slider" min="0" max="1" step="0.005" value="0.5">
+      <label>Weather</label>
+      <select id="weather-select">
+        <option value="clear" selected>☀️ Clear</option>
+        <option value="rain">🌧️ Rain</option>
+        <option value="fog">🌫️ Fog</option>
+        <option value="snow">❄️ Snow</option>
+      </select>
+    </div>
+
+    <!-- City stats -->
+    <div id="stats-bar" class="panel">
+      <span id="stats">Loading…</span>
+    </div>
+
+    <!-- Controls hint -->
+    <div id="hint">
+      <span class="key">WASD</span> / <span class="key">↑↓←→</span> <span class="dim">—</span> Move the cat<br>
+      <span class="key">Drag</span> <span class="dim">—</span> Rotate &nbsp;<span class="key">Scroll</span> <span class="dim">—</span> Zoom<br>
+      🔍 <span class="key">Explore</span> <span class="dim">—</span> Follow cam · click building → cat walks &amp; takes photo<br>
+      🗺️ <span class="key">Overview</span> <span class="dim">—</span> Free orbit, full city view<br>
+      🏠🏢🏪🌳 <span class="dim">—</span> Click grid to place &nbsp;🗑️ <span class="dim">—</span> Remove
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
